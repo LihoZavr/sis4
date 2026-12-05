@@ -1,0 +1,2 @@
+unknown_product_http=404
+broker_offline_http=503

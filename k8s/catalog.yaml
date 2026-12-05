@@ -1,0 +1,93 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catalog-config
+data:
+  REDIS_ADDR: redis:6379
+  KAFKA_BROKER: broker:9092
+  KAFKA_TOPIC: stock-commands
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: catalog-api}
+  template:
+    metadata:
+      labels: {app: catalog-api}
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: api
+          image: catalog-sis4:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080, name: http}]
+          envFrom:
+            - configMapRef: {name: catalog-config}
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: catalog-db, key: url}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-api
+spec:
+  selector: {app: catalog-api}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: catalog-worker}
+  template:
+    metadata:
+      labels: {app: catalog-worker}
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: worker
+          image: catalog-sis4:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: {name: catalog-config}
+          env:
+            - name: MODE
+              value: worker
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: catalog-db, key: url}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: catalog-api
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: catalog-api}
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}

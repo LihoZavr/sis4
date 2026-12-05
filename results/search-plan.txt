@@ -1,0 +1,14 @@
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..7.60 rows=20 width=39) (actual time=18.528..18.535 rows=20 loops=1)
+   Buffers: shared hit=555
+   ->  Index Scan using products_pkey on products  (cost=0.29..3691.29 rows=10101 width=39) (actual time=18.527..18.533 rows=20 loops=1)
+         Filter: (title ~~* '%Product 05%'::text)
+         Rows Removed by Filter: 49999
+         Buffers: shared hit=555
+ Planning:
+   Buffers: shared hit=102
+ Planning Time: 10.940 ms
+ Execution Time: 19.349 ms
+(10 rows)
+

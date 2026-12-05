@@ -1,0 +1,15 @@
+{
+  "workload": "get",
+  "requests": 5000,
+  "concurrency": 64,
+  "target_rps": 1000,
+  "keyspace": 100000,
+  "duration_seconds": 5.000001917,
+  "successes": 5000,
+  "errors_by_status": {},
+  "success_rps": 999.9996166001471,
+  "p50_ms": 0.647,
+  "p95_ms": 0.815,
+  "p99_ms": 7.872,
+  "max_ms": 33.774
+}

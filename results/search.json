@@ -1,0 +1,15 @@
+{
+  "workload": "search",
+  "requests": 1000,
+  "concurrency": 16,
+  "target_rps": 100,
+  "keyspace": 100,
+  "duration_seconds": 10.004627792,
+  "successes": 1000,
+  "errors_by_status": {},
+  "success_rps": 99.95374348655228,
+  "p50_ms": 13.407,
+  "p95_ms": 14.301,
+  "p99_ms": 29.329,
+  "max_ms": 62.905
+}
